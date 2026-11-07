@@ -1,0 +1,12 @@
+<UserControl x:Class="ECController.App.Views.RemotePlaceholderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource CardStyle}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="远程控制" />
+            <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                       Text="远程控制将在本地功能验证通过后启用。届时客户端会主动连出到你的服务器，本机默认不开放入站端口。"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</UserControl>

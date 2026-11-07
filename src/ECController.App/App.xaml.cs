@@ -1,7 +1,16 @@
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Security.Principal;
 using System.Windows;
+using ECController.App.ViewModels;
+using ECController.Core.Config;
+using ECController.Core.Driver;
+using ECController.Core.Logging;
+using ECController.Core.Models;
+using ECController.Core.Remote;
+using ECController.Core.Services;
+using ECController.Core.Startup;
 
 namespace ECController.App;
 
@@ -33,7 +42,27 @@ public partial class App : Application
             return;
         }
 
-        MainWindow window = new();
+        string settingsPath = Path.Combine(AppContext.BaseDirectory, "config.json");
+        string addressPath = Path.Combine(AppContext.BaseDirectory, "Data", "ec ADDRESS.txt");
+
+        AppSettings settings = SettingsManager.Load(settingsPath);
+        ParseResult parse = AddressParser.ParseFile(addressPath);
+
+        IEcAccess ecAccess = TryCreateEcAccess();
+        EcService ecService = new(ecAccess, settings.WaitTimeMs);
+
+        string exePath = Environment.ProcessPath
+            ?? Assembly.GetExecutingAssembly().Location;
+        IStartupManager startupManager = new StartupManager(exePath, "--apply-only");
+
+        MainViewModel main = new(
+            ecService,
+            new NullRemoteTransport(),
+            parse);
+        BootSettingsViewModel boot = new(settings, startupManager, settingsPath);
+        SettingsViewModel settingsViewModel = new(settings, settingsPath);
+
+        MainWindow window = new(main, boot, settingsViewModel);
         window.Show();
     }
 
@@ -75,5 +104,27 @@ public partial class App : Application
         return string.Join(
             " ",
             args.Select(arg => arg.Contains(' ') ? "\"" + arg + "\"" : arg));
+    }
+
+    private static IEcAccess TryCreateEcAccess()
+    {
+        try
+        {
+            EmbeddedDriverManager manager = new(
+                EmbeddedDriverManager.ResourceName,
+                EmbeddedDriverManager.ExpectedSha256);
+            string driverPath = manager.Prepare(
+                new AssemblyDriverResource(),
+                new FileSystem());
+
+            IEcPort port = new WinRing0Port(driverPath);
+            port.Initialize();
+            return new AcpiEcAccess(port);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("EC 驱动初始化失败，界面将以断开状态启动。", ex);
+            return new DisconnectedEcAccess();
+        }
     }
 }

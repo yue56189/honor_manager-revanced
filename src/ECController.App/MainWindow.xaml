@@ -1,12 +1,125 @@
-﻿<Window x:Class="ECController.App.MainWindow"
+<Window x:Class="ECController.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:ECController.App"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:views="clr-namespace:ECController.App.Views"
+        Title="EC Controller"
+        Height="720"
+        Width="1080"
+        Background="{StaticResource WindowBackgroundBrush}">
+    <TabControl x:Name="MainTabs"
+                TabStripPlacement="Left"
+                Background="{StaticResource WindowBackgroundBrush}"
+                BorderThickness="0">
+        <TabItem Header="模式">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="性能模式与电池管理" />
 
-    </Grid>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="功能组" />
+                                <ComboBox ItemsSource="{Binding Groups}"
+                                          SelectedItem="{Binding SelectedGroup}"
+                                          DisplayMemberPath="Name"
+                                          Height="36"
+                                          VerticalContentAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="模式" />
+                                <ComboBox ItemsSource="{Binding SelectedGroup.Modes}"
+                                          SelectedItem="{Binding SelectedMode}"
+                                          DisplayMemberPath="Name"
+                                          Height="36"
+                                          VerticalContentAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Button Content="读取当前值"
+                                    Command="{Binding ReadCurrentCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Margin="0,0,12,0" />
+                            <Button Content="应用并校验"
+                                    Command="{Binding ApplySelectedModeCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}" />
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding StatusText}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,12" />
+
+                        <DataGrid ItemsSource="{Binding CurrentResults}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="地址" Binding="{Binding Address, StringFormat=0x{0:X2}}" />
+                                <DataGridTextColumn Header="目标值" Binding="{Binding Target, StringFormat=0x{0:X2}}" />
+                                <DataGridTextColumn Header="实际值" Binding="{Binding Actual, StringFormat=0x{0:X2}}" />
+                                <DataGridTextColumn Header="状态" Binding="{Binding Matches}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="开机应用" x:Name="BootTab">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="开机自动应用" />
+                    <CheckBox Content="开机自启" IsChecked="{Binding AutoStart}" Margin="0,0,0,8" />
+                    <CheckBox Content="登录后自动应用" IsChecked="{Binding ApplyOnBoot}" Margin="0,0,0,12" />
+
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="启动前等待秒数" />
+                    <TextBox Text="{Binding BootDelaySeconds}" Width="120" Height="32" Margin="0,0,0,16" />
+
+                    <DataGrid ItemsSource="{Binding BootSelections}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              Margin="0,0,0,16">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="功能组" Binding="{Binding Group}" />
+                            <DataGridTextColumn Header="模式" Binding="{Binding Mode}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Button Content="保存配置"
+                            Command="{Binding SaveCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </TabItem>
+
+        <TabItem Header="设置" x:Name="SettingsTab">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="外观与行为" />
+                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="主题" />
+                    <ComboBox x:Name="ThemeCombo" Width="180" Height="32" Margin="0,0,0,12" />
+                    <CheckBox Content="关闭窗口时最小化到托盘" IsChecked="{Binding CloseToTray}" Margin="0,0,0,16" />
+                    <Button Content="保存设置"
+                            Command="{Binding SaveCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+        </TabItem>
+
+        <TabItem Header="远程">
+            <views:RemotePlaceholderView />
+        </TabItem>
+    </TabControl>
 </Window>
