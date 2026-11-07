@@ -12,6 +12,7 @@ internal static class WinRing0Native
     internal const uint ServiceKernelDriver = 1;
     internal const uint ServiceDemandStart = 3;
     internal const uint ServiceErrorNormal = 1;
+    internal const uint ServiceNoChange = 0xFFFFFFFF;
 
     [DllImport(Kernel32, SetLastError = true, CharSet = CharSet.Unicode)]
     internal static extern IntPtr CreateFile(
@@ -73,6 +74,20 @@ internal static class WinRing0Native
         IntPtr service,
         uint numServiceArgs,
         string?[]? serviceArgVectors);
+
+    [DllImport(AdvApi32, SetLastError = true, CharSet = CharSet.Unicode)]
+    internal static extern bool ChangeServiceConfig(
+        IntPtr service,
+        uint serviceType,
+        uint startType,
+        uint errorControl,
+        string binaryPathName,
+        string? loadOrderGroup,
+        IntPtr tagId,
+        string? dependencies,
+        string? serviceStartName,
+        string? password,
+        string? displayName);
 
     [DllImport(AdvApi32, SetLastError = true)]
     internal static extern bool DeleteService(IntPtr service);

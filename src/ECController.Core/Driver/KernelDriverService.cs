@@ -85,6 +85,26 @@ public static class KernelDriverService
                 }
             }
 
+            bool pathUpdated = WinRing0Native.ChangeServiceConfig(
+                service,
+                WinRing0Native.ServiceNoChange,
+                WinRing0Native.ServiceNoChange,
+                WinRing0Native.ServiceNoChange,
+                driverPath,
+                null,
+                IntPtr.Zero,
+                null,
+                null,
+                null,
+                null);
+
+            if (!pathUpdated)
+            {
+                int configCode = Marshal.GetLastWin32Error();
+                throw new DriverLoadException(
+                    $"更新驱动服务路径失败：{EcAccessException.DescribeWin32Error(configCode)}");
+            }
+
             if (!WinRing0Native.StartService(service, 0, null))
             {
                 int startCode = Marshal.GetLastWin32Error();

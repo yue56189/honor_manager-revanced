@@ -16,7 +16,9 @@ public sealed class SingleInstanceGuard : IDisposable
 
     public void Dispose()
     {
-        _mutex.ReleaseMutex();
+        if (IsFirstInstance)
+            _mutex.ReleaseMutex();
+
         _mutex.Dispose();
     }
 }
