@@ -52,7 +52,7 @@ public partial class App : Application
         EcService ecService = new(ecAccess, settings.WaitTimeMs);
 
         string exePath = Environment.ProcessPath
-            ?? Assembly.GetExecutingAssembly().Location;
+            ?? Path.Combine(AppContext.BaseDirectory, AppDomain.CurrentDomain.FriendlyName);
         IStartupManager startupManager = new StartupManager(exePath, "--apply-only");
 
         MainViewModel main = new(
@@ -81,7 +81,7 @@ public partial class App : Application
     private static void RestartAsAdministrator(string[] args)
     {
         string exePath = Environment.ProcessPath
-            ?? Assembly.GetExecutingAssembly().Location;
+            ?? Path.Combine(AppContext.BaseDirectory, AppDomain.CurrentDomain.FriendlyName);
 
         try
         {

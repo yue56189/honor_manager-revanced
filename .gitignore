@@ -1,7 +1,9 @@
 # Build outputs
 bin/
 obj/
-publish/
+publish/*
+!publish/publish.ps1
+publish/output/
 
 # Test results and coverage
 TestResults/
@@ -20,4 +22,3 @@ coverage/
 # OS files
 Thumbs.db
 .DS_Store
-

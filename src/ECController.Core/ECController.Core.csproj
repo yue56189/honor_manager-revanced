@@ -6,4 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Drivers\WinRing0x64.sys">
+      <LogicalName>ECController.Core.Drivers.WinRing0x64.sys</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>
