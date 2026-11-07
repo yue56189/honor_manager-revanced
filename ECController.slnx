@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ECController.App/ECController.App.csproj" />
+    <Project Path="src/ECController.Core/ECController.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ECController.App.Tests/ECController.App.Tests.csproj" />
+    <Project Path="tests/ECController.Core.Tests/ECController.Core.Tests.csproj" />
+  </Folder>
+</Solution>

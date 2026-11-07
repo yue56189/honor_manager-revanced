@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+publish/
+
+# Test results and coverage
+TestResults/
+*.trx
+coverage/
+
+# IDE and local state
+.vs/
+.idea/
+*.user
+*.suo
+
+# Superpowers scratch workspace
+.superpowers/
+
+# OS files
+Thumbs.db
+.DS_Store
+
