@@ -23,6 +23,9 @@ public sealed class AppSettings
 
     public bool CloseToTray { get; set; } = true;
 
+    /// <summary>应用模式后是否回读校验；默认 false（仅勾选时才校验）。</summary>
+    public bool VerifyAfterApply { get; set; }
+
     public void Normalize()
     {
         BootDelaySeconds = Math.Clamp(BootDelaySeconds, 0, 300);

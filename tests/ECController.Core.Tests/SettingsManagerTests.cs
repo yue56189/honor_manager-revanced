@@ -19,7 +19,32 @@ public sealed class SettingsManagerTests : IDisposable
 
         Assert.False(s.AutoStart);
         Assert.False(s.ApplyOnBoot);
+        Assert.False(s.VerifyAfterApply);
         Assert.Equal(5, s.BootDelaySeconds);
+    }
+
+    [Fact]
+    public void VerifyAfterApply_defaults_to_false_when_key_is_missing()
+    {
+        string path = Path.Combine(_dir, "settings.json");
+        File.WriteAllText(path, "{ \"AutoStart\": true }");
+
+        AppSettings s = SettingsManager.Load(path);
+
+        Assert.True(s.AutoStart);
+        Assert.False(s.VerifyAfterApply);
+    }
+
+    [Fact]
+    public void VerifyAfterApply_roundtrips()
+    {
+        string path = Path.Combine(_dir, "settings.json");
+
+        Assert.True(SettingsManager.Save(path, new AppSettings { VerifyAfterApply = true }));
+
+        AppSettings loaded = SettingsManager.Load(path);
+
+        Assert.True(loaded.VerifyAfterApply);
     }
 
     [Fact]

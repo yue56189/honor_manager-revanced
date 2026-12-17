@@ -58,7 +58,9 @@ public partial class App : Application
         MainViewModel main = new(
             ecService,
             new NullRemoteTransport(),
-            parse);
+            parse,
+            settings,
+            settingsPath);
         BootSettingsViewModel boot = new(settings, startupManager, settingsPath);
         SettingsViewModel settingsViewModel = new(settings, settingsPath);
 

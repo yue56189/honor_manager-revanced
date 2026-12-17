@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using ECController.App.ViewModels;
 using ECController.Core.Models;
 
@@ -13,33 +12,38 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        // 主窗口与「模式」页共用 MainViewModel；开机应用页与设置页各自使用独立的视图模型。
         DataContext = main;
-        BootTab.DataContext = boot;
-        SettingsTab.DataContext = settings;
+        BootPage.DataContext = boot;
+        SettingsPage.DataContext = settings;
 
         PopulateThemeCombo();
         ApplyMica();
     }
 
+    /// <summary>
+    /// 主题下拉框的选项由代码创建（项值类型为 <see cref="ThemePreference"/>，通过 Tag 携带）。
+    /// </summary>
     private void PopulateThemeCombo()
     {
-        ThemeCombo.Items.Add(new ComboBoxItem
+        ComboBox themeCombo = SettingsPage.ThemeCombo;
+        themeCombo.SelectedValuePath = "Tag";
+
+        themeCombo.Items.Add(new ComboBoxItem
         {
             Content = "跟随系统",
             Tag = ThemePreference.System
         });
-        ThemeCombo.Items.Add(new ComboBoxItem
+        themeCombo.Items.Add(new ComboBoxItem
         {
             Content = "浅色",
             Tag = ThemePreference.Light
         });
-        ThemeCombo.Items.Add(new ComboBoxItem
+        themeCombo.Items.Add(new ComboBoxItem
         {
             Content = "深色",
             Tag = ThemePreference.Dark
         });
-
-        ThemeCombo.SelectedValuePath = "Tag";
     }
 
     private void ApplyMica()

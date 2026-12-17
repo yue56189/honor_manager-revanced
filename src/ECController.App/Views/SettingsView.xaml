@@ -1,0 +1,29 @@
+<UserControl x:Class="ECController.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitleStyle}" Text="外观与行为" />
+                <Border Style="{StaticResource GoldRuleStyle}" Margin="0,0,0,18" />
+
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="主题" />
+                <ComboBox x:Name="ThemeCombo"
+                          Style="{StaticResource EcComboBoxStyle}"
+                          Width="180"
+                          HorizontalAlignment="Left"
+                          Margin="0,0,0,18" />
+
+                <CheckBox Style="{StaticResource EcCheckBoxStyle}"
+                          Content="关闭窗口时最小化到托盘"
+                          IsChecked="{Binding CloseToTray}"
+                          Margin="0,0,0,20" />
+
+                <Button Content="保存设置"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Left" />
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

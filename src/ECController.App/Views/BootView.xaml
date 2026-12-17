@@ -1,0 +1,48 @@
+<UserControl x:Class="ECController.App.Views.BootView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitleStyle}" Text="开机自动应用" />
+                <Border Style="{StaticResource GoldRuleStyle}" Margin="0,0,0,18" />
+
+                <CheckBox Style="{StaticResource EcCheckBoxStyle}"
+                          Content="开机自启"
+                          IsChecked="{Binding AutoStart}"
+                          Margin="0,0,0,10" />
+                <CheckBox Style="{StaticResource EcCheckBoxStyle}"
+                          Content="登录后自动应用"
+                          IsChecked="{Binding ApplyOnBoot}"
+                          Margin="0,0,0,18" />
+
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="启动前等待秒数" />
+                <TextBox Style="{StaticResource EcTextBoxStyle}"
+                         Text="{Binding BootDelaySeconds}"
+                         Width="120"
+                         HorizontalAlignment="Left"
+                         Margin="0,0,0,18" />
+
+                <DataGrid Style="{StaticResource EcDataGridStyle}"
+                          ItemsSource="{Binding BootSelections}"
+                          Margin="0,0,0,18">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="功能组"
+                                            Width="*"
+                                            ElementStyle="{StaticResource EcDataGridTextStyle}"
+                                            Binding="{Binding Group}" />
+                        <DataGridTextColumn Header="模式"
+                                            Width="*"
+                                            ElementStyle="{StaticResource EcDataGridTextStyle}"
+                                            Binding="{Binding Mode}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Button Content="保存配置"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Left" />
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>
