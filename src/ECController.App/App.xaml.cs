@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Security.Principal;
 using System.Windows;
+using ECController.App.Theme;
 using ECController.App.ViewModels;
 using ECController.Core.Config;
 using ECController.Core.Driver;
@@ -46,6 +47,11 @@ public partial class App : Application
         string addressPath = Path.Combine(AppContext.BaseDirectory, "Data", "ec ADDRESS.txt");
 
         AppSettings settings = SettingsManager.Load(settingsPath);
+
+        // 主题：订阅一次系统主题变化（跟随系统时热更新），并在建窗口之前先把颜色字典换成目标主题。
+        ThemeManager.Initialize();
+        ThemeManager.Apply(settings.Theme);
+
         ParseResult parse = AddressParser.ParseFile(addressPath);
 
         IEcAccess ecAccess = TryCreateEcAccess();
@@ -62,7 +68,9 @@ public partial class App : Application
             settings,
             settingsPath);
         BootSettingsViewModel boot = new(settings, startupManager, settingsPath);
-        SettingsViewModel settingsViewModel = new(settings, settingsPath);
+
+        // 主题下拉一选中就调用 ThemeManager.Apply 立即生效（并自行落盘）。
+        SettingsViewModel settingsViewModel = new(settings, settingsPath, ThemeManager.Apply);
 
         MainWindow window = new(main, boot, settingsViewModel);
         window.Show();

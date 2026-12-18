@@ -19,21 +19,21 @@ public class ActualValueDisplayTests
     }
 
     [Fact]
-    public void Mode_view_binds_actual_column_to_placeholder_aware_property()
+    public void Mode_group_view_binds_actual_column_to_placeholder_aware_property()
     {
-        string xaml = File.ReadAllText(FindModeView());
+        string xaml = File.ReadAllText(FindModeGroupView());
 
         Assert.Contains("Binding=\"{Binding ActualText}\"", xaml);
         Assert.DoesNotContain("Binding=\"{Binding Actual,", xaml);
     }
 
-    private static string FindModeView()
+    private static string FindModeGroupView()
     {
         DirectoryInfo? dir = new(AppContext.BaseDirectory);
 
         while (dir is not null)
         {
-            string candidate = Path.Combine(dir.FullName, "src", "ECController.App", "Views", "ModeView.xaml");
+            string candidate = Path.Combine(dir.FullName, "src", "ECController.App", "Views", "ModeGroupView.xaml");
 
             if (File.Exists(candidate))
                 return candidate;
@@ -41,6 +41,6 @@ public class ActualValueDisplayTests
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("找不到 ModeView.xaml");
+        throw new FileNotFoundException("找不到 ModeGroupView.xaml");
     }
 }

@@ -1,0 +1,141 @@
+<UserControl x:Class="ECController.App.Views.ModeGroupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        「性能控制」与「电量控制」两页共用的页面：DataContext 为 ModeGroupViewModel。
+        两页各放一个实例，分别绑到 MainViewModel.Performance / MainViewModel.Battery。
+    -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="GroupVisibilityConverter" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <!-- 页面标题由视图模型给出（性能控制 / 电量控制），标题下一条金色细线。 -->
+                <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{Binding Title}" />
+                <Border Style="{StaticResource GoldRuleStyle}" Margin="0,0,0,18" />
+
+                <!-- 空态：ec ADDRESS.txt 里没有归到本页的功能组。 -->
+                <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                           Text="{Binding EmptyHint}"
+                           TextWrapping="Wrap"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource GroupVisibilityConverter}}" />
+
+                <!-- 有功能组时才显示操作区。 -->
+                <StackPanel Visibility="{Binding HasGroup, Converter={StaticResource GroupVisibilityConverter}}">
+                    <!-- 本页所属的功能组 -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="功能组" />
+                        <TextBlock Text="{Binding GroupName}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold" />
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource FieldLabelStyle}" Text="模式" />
+                    <ComboBox Style="{StaticResource EcComboBoxStyle}"
+                              Width="280"
+                              HorizontalAlignment="Left"
+                              Margin="0,0,0,18"
+                              ItemsSource="{Binding Modes}"
+                              SelectedItem="{Binding SelectedMode}"
+                              DisplayMemberPath="Name" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Button Content="读取当前值"
+                                Command="{Binding ReadCurrentCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,12,0" />
+                        <Button Command="{Binding ApplyCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                    <Setter Property="Content" Value="应用" />
+                                    <Style.Triggers>
+                                        <!-- 两页共享同一个 ApplyOptions：任一页勾上校验，两页按钮文案一起变。 -->
+                                        <DataTrigger Binding="{Binding Options.VerifyAfterApply}" Value="True">
+                                            <Setter Property="Content" Value="应用并校验" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+
+                    <CheckBox Style="{StaticResource EcCheckBoxStyle}"
+                              Content="应用后读回校验（勾选后写入完成会回读确认，耗时略长）"
+                              IsChecked="{Binding Options.VerifyAfterApply, Mode=TwoWay}"
+                              Margin="0,0,0,16" />
+
+                    <TextBlock Text="{Binding StatusText}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,12" />
+
+                    <DataGrid Style="{StaticResource EcDataGridStyle}" ItemsSource="{Binding Results}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="地址"
+                                                Width="100"
+                                                ElementStyle="{StaticResource EcDataGridTextStyle}"
+                                                Binding="{Binding Address, StringFormat=0x{0:X2}}" />
+                            <DataGridTextColumn Header="目标值"
+                                                Width="100"
+                                                ElementStyle="{StaticResource EcDataGridTextStyle}"
+                                                Binding="{Binding Target, StringFormat=0x{0:X2}}" />
+                            <DataGridTextColumn Header="实际值"
+                                                Width="100"
+                                                ElementStyle="{StaticResource EcDataGridTextStyle}"
+                                                Binding="{Binding ActualText}" />
+                            <DataGridTemplateColumn Header="状态" Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource EcDataGridTextStyle}">
+                                                    <Setter Property="Text" Value="未校验" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <!--
+                                                            同一属性被多个触发器设置时，「后声明者胜出」。
+                                                            因此顺序为：宽条件先声明 → 具体条件后声明（最高优先级）。
+                                                            注意 Failed=True 的行 Actual 恒为 null（不会命中 HasActual），两组条件互斥，不会互相覆盖。
+                                                        -->
+                                                        <!-- 1) 有读数但默认按「不一致」处理，命中「一致」时会被下一条覆盖。 -->
+                                                        <DataTrigger Binding="{Binding HasActual}" Value="True">
+                                                            <Setter Property="Text" Value="不一致" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                                        </DataTrigger>
+                                                        <!-- 2) 读数存在且等于目标值 → 最具体的「一致」情况，最终生效。 -->
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding HasActual}" Value="True" />
+                                                                <Condition Binding="{Binding Matches}" Value="True" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Text" Value="一致" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                        </MultiDataTrigger>
+                                                        <!-- 3) 读写出错（写入失败 / 读取不稳定）→ 放最后，优先级最高。 -->
+                                                        <DataTrigger Binding="{Binding Failed}" Value="True">
+                                                            <Setter Property="Text" Value="异常" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                                        </DataTrigger>
+                                                        <!-- 兜底（默认 Setter）：无读数且无错误 → 「未校验」/ 次文字色。 -->
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="说明"
+                                                Width="*"
+                                                ElementStyle="{StaticResource EcDataGridTextStyle}"
+                                                Binding="{Binding Error}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

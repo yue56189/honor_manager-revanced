@@ -8,7 +8,7 @@
         MinHeight="560"
         MinWidth="900"
         FontFamily="{StaticResource AppFontFamily}"
-        Background="{StaticResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="NavVisibilityConverter" />
     </Window.Resources>
@@ -21,8 +21,8 @@
 
         <!-- 左侧导航栏 -->
         <Border Grid.Column="0"
-                Background="{StaticResource NavBackgroundBrush}"
-                BorderBrush="{StaticResource PanelBorderBrush}"
+                Background="{DynamicResource NavBackgroundBrush}"
+                BorderBrush="{DynamicResource PanelBorderBrush}"
                 BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
@@ -35,18 +35,23 @@
                     <TextBlock Text="EC Controller"
                                FontSize="19"
                                FontWeight="SemiBold"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
-                    <TextBlock Text="性能模式控制台"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="性能与电量控制台"
                                Style="{StaticResource SecondaryTextStyle}"
                                Margin="0,4,0,0" />
                     <Border Style="{StaticResource GoldRuleStyle}" Margin="0,14,0,0" />
                 </StackPanel>
 
+                <!-- 五个导航项：性能控制（默认）/ 电量控制 / 开机应用 / 设置 / 远程 -->
                 <StackPanel Grid.Row="1" Margin="12,10,12,12">
-                    <RadioButton x:Name="ModeNav"
-                                 Content="模式"
+                    <RadioButton x:Name="PerformanceNav"
+                                 Content="性能控制"
                                  GroupName="Nav"
                                  IsChecked="True"
+                                 Style="{StaticResource NavItemStyle}" />
+                    <RadioButton x:Name="BatteryNav"
+                                 Content="电量控制"
+                                 GroupName="Nav"
                                  Style="{StaticResource NavItemStyle}" />
                     <RadioButton x:Name="BootNav"
                                  Content="开机应用"
@@ -66,7 +71,14 @@
 
         <!-- 右侧内容区：每个导航项对应一个视图，按选中态显示 -->
         <Grid Grid.Column="1" Margin="24">
-            <views:ModeView Visibility="{Binding IsChecked, ElementName=ModeNav, Converter={StaticResource NavVisibilityConverter}}" />
+            <!-- 两页共用一个视图类型，DataContext 分别是 MainViewModel.Performance / Battery -->
+            <views:ModeGroupView x:Name="PerformancePage"
+                                 DataContext="{Binding Performance}"
+                                 Visibility="{Binding IsChecked, ElementName=PerformanceNav, Converter={StaticResource NavVisibilityConverter}}" />
+
+            <views:ModeGroupView x:Name="BatteryPage"
+                                 DataContext="{Binding Battery}"
+                                 Visibility="{Binding IsChecked, ElementName=BatteryNav, Converter={StaticResource NavVisibilityConverter}}" />
 
             <views:BootView x:Name="BootPage"
                             Visibility="{Binding IsChecked, ElementName=BootNav, Converter={StaticResource NavVisibilityConverter}}" />

@@ -8,11 +8,16 @@
                 <Border Style="{StaticResource GoldRuleStyle}" Margin="0,0,0,18" />
 
                 <TextBlock Style="{StaticResource FieldLabelStyle}" Text="主题" />
+                <!-- 选项来自 SettingsViewModel.ThemeOptions，选中即生效并落盘（不再在 code-behind 里手工塞项）。 -->
                 <ComboBox x:Name="ThemeCombo"
                           Style="{StaticResource EcComboBoxStyle}"
                           Width="180"
                           HorizontalAlignment="Left"
-                          Margin="0,0,0,18" />
+                          Margin="0,0,0,18"
+                          ItemsSource="{Binding ThemeOptions}"
+                          DisplayMemberPath="Display"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding Theme, Mode=TwoWay}" />
 
                 <CheckBox Style="{StaticResource EcCheckBoxStyle}"
                           Content="关闭窗口时最小化到托盘"
