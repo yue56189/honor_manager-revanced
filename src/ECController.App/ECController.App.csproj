@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ECController.Core\ECController.Core.csproj" />
+    <None Include="..\..\Data\ec ADDRESS.txt" Link="Data\ec ADDRESS.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
