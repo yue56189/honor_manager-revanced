@@ -41,6 +41,39 @@ public sealed class BootSettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Save_collects_checked_groups_and_modes_into_boot_selections()
+    {
+        string path = Path.Combine(_dir, "settings.json");
+        EcGroup performance = new() { Name = "性能模式" };
+        performance.Modes.Add(new EcMode { Name = "智能模式" });
+        performance.Modes.Add(new EcMode { Name = "Hunter5" });
+        EcGroup battery = new() { Name = "电池管理" };
+        battery.Modes.Add(new EcMode { Name = "90%" });
+
+        var vm = new BootSettingsViewModel(
+            new AppSettings { ApplyOnBoot = true },
+            new FakeStartupManager(),
+            path,
+            new[] { performance, battery });
+
+        Assert.Equal(2, vm.GroupOptions.Count);
+        Assert.Equal("Hunter5", vm.GroupOptions[0].SelectedMode);
+
+        vm.GroupOptions[0].IsEnabled = true;
+        vm.Save();
+
+        AppSettings loaded = Core.Config.SettingsManager.Load(path);
+        Assert.Single(loaded.BootSelections);
+        Assert.Equal("性能模式", loaded.BootSelections[0].Group);
+        Assert.Equal("Hunter5", loaded.BootSelections[0].Mode);
+        Assert.Contains("（1 个功能组）", vm.StatusText);
+
+        vm.GroupOptions[0].IsEnabled = false;
+        vm.Save();
+        Assert.Empty(Core.Config.SettingsManager.Load(path).BootSelections);
+    }
+
+    [Fact]
     public void Save_reports_failure_when_startup_registration_fails()
     {
         string path = Path.Combine(_dir, "settings.json");

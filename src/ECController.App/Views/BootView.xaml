@@ -23,20 +23,34 @@
                          HorizontalAlignment="Left"
                          Margin="0,0,0,18" />
 
-                <DataGrid Style="{StaticResource EcDataGridStyle}"
-                          ItemsSource="{Binding BootSelections}"
-                          Margin="0,0,0,18">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="功能组"
-                                            Width="*"
-                                            ElementStyle="{StaticResource EcDataGridTextStyle}"
-                                            Binding="{Binding Group}" />
-                        <DataGridTextColumn Header="模式"
-                                            Width="*"
-                                            ElementStyle="{StaticResource EcDataGridTextStyle}"
-                                            Binding="{Binding Mode}" />
-                    </DataGrid.Columns>
-                </DataGrid>
+                <TextBlock Style="{StaticResource FieldLabelStyle}" Text="登录后自动应用的功能组" />
+                <ItemsControl ItemsSource="{Binding GroupOptions}" Margin="0,0,0,18">
+                    <ItemsControl.Style>
+                        <Style TargetType="ItemsControl">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ApplyOnBoot}" Value="False">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <CheckBox Style="{StaticResource EcCheckBoxStyle}"
+                                          Content="{Binding GroupName}"
+                                          IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                          Width="170"
+                                          Margin="0,0,10,0" />
+                                <ComboBox Style="{StaticResource EcComboBoxStyle}"
+                                          Width="190"
+                                          ItemsSource="{Binding ModeNames}"
+                                          SelectedItem="{Binding SelectedMode, Mode=TwoWay}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <Button Content="保存配置"
                         Command="{Binding SaveCommand}"

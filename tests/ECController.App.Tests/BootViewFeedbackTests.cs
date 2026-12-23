@@ -29,10 +29,15 @@ public sealed class BootViewFeedbackTests
             string settingsPath = Path.Combine(Path.GetTempPath(), "ECController.BootViewFeedback", Guid.NewGuid().ToString("N") + ".json");
             Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
 
+            EcGroup performance = new() { Name = "性能模式" };
+            performance.Modes.Add(new EcMode { Name = "智能模式" });
+            performance.Modes.Add(new EcMode { Name = "Hunter5" });
+
             BootSettingsViewModel vm = new(
-                new AppSettings { AutoStart = true },
+                new AppSettings { AutoStart = true, ApplyOnBoot = true },
                 new StubStartupManager(),
-                settingsPath);
+                settingsPath,
+                new[] { performance });
             BootView view = new() { DataContext = vm };
 
             Window window = new()
@@ -57,6 +62,12 @@ public sealed class BootViewFeedbackTests
 
                 Assert.Contains("就绪", vm.StatusText);
 
+                CheckBox? groupCheck = FindFirst<CheckBox>(view, cb => Equals(cb.Content, "性能模式"));
+                Assert.NotNull(groupCheck);
+                groupCheck!.IsChecked = true;
+                for (int i = 0; i < 5; i++)
+                    Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Render);
+
                 vm.Save();
                 for (int i = 0; i < 5; i++)
                     Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Render);
@@ -64,6 +75,7 @@ public sealed class BootViewFeedbackTests
                 TextBlock? feedback = FindFirst<TextBlock>(view, tb => tb.Text.Contains("配置已保存", StringComparison.Ordinal));
                 Assert.NotNull(feedback);
                 Assert.Contains("开机自启已启用", feedback!.Text);
+                Assert.Contains("（1 个功能组）", feedback.Text);
                 Assert.False(vm.HasError);
             }
             finally

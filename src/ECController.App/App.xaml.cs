@@ -57,6 +57,13 @@ public partial class App : Application
         IEcAccess ecAccess = TryCreateEcAccess();
         EcService ecService = new(ecAccess, settings.WaitTimeMs);
 
+        if (args.ApplyOnly)
+        {
+            BootApplyRunner.Run(settings, parse, ecService, ecAccess);
+            Shutdown();
+            return;
+        }
+
         string exePath = Environment.ProcessPath
             ?? Path.Combine(AppContext.BaseDirectory, AppDomain.CurrentDomain.FriendlyName);
         IStartupManager startupManager = new StartupManager(exePath, "--apply-only");
@@ -67,7 +74,7 @@ public partial class App : Application
             parse,
             settings,
             settingsPath);
-        BootSettingsViewModel boot = new(settings, startupManager, settingsPath);
+        BootSettingsViewModel boot = new(settings, startupManager, settingsPath, parse.Groups);
 
         // 主题下拉一选中就调用 ThemeManager.Apply 立即生效（并自行落盘）。
         SettingsViewModel settingsViewModel = new(settings, settingsPath, ThemeManager.Apply);
