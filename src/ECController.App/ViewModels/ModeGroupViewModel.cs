@@ -11,6 +11,9 @@ namespace ECController.App.ViewModels;
 /// </summary>
 public sealed class ModeGroupViewModel : ViewModelBase
 {
+    /// <summary>打开程序时默认选中的模式名（性能页存在该模式时优先选中）。</summary>
+    public const string DefaultModeName = "Hunter5";
+
     private readonly EcService _ecService;
 
     private EcMode? _selectedMode;
@@ -44,7 +47,9 @@ public sealed class ModeGroupViewModel : ViewModelBase
                 Modes.Add(mode);
         }
 
-        _selectedMode = Modes.Count > 0 ? Modes[0] : null;
+        _selectedMode = Modes.FirstOrDefault(m =>
+            string.Equals(m.Name, DefaultModeName, StringComparison.OrdinalIgnoreCase))
+            ?? (Modes.Count > 0 ? Modes[0] : null);
 
         ApplyCommand = new RelayCommand(
             async () => await ApplyAsync(),
@@ -81,7 +86,7 @@ public sealed class ModeGroupViewModel : ViewModelBase
     /// <summary>读取/应用的结果行（地址 / 目标值 / 实际值 / 状态 / 说明）。</summary>
     public ObservableCollection<EcItemResult> Results { get; } = new();
 
-    /// <summary>当前选中的模式；默认是功能组里的第一个模式。</summary>
+    /// <summary>当前选中的模式；默认优先 <see cref="DefaultModeName"/>，否则取第一个模式。</summary>
     public EcMode? SelectedMode
     {
         get => _selectedMode;

@@ -20,6 +20,10 @@
     <Color x:Key="AccentMistColor">#1A3650</Color>
 
     <Color x:Key="GoldColor">#D4B254</Color>
+    <Color x:Key="ModeSpecialColor">#3A3320</Color>
+    <Color x:Key="ModeSpecialForegroundColor">#F5D98A</Color>
+    <Color x:Key="ModeSpecialSelectedColor">#D4B254</Color>
+    <Color x:Key="ModeSpecialSelectedForegroundColor">#0B1A2A</Color>
 
     <Color x:Key="PanelBorderColor">#27415C</Color>
     <Color x:Key="SurfaceHoverColor">#1A3148</Color>
@@ -42,6 +46,10 @@
     <SolidColorBrush x:Key="AccentMistBrush" Color="{StaticResource AccentMistColor}" />
 
     <SolidColorBrush x:Key="GoldBrush" Color="{StaticResource GoldColor}" />
+    <SolidColorBrush x:Key="ModeSpecialBrush" Color="{StaticResource ModeSpecialColor}" />
+    <SolidColorBrush x:Key="ModeSpecialForegroundBrush" Color="{StaticResource ModeSpecialForegroundColor}" />
+    <SolidColorBrush x:Key="ModeSpecialSelectedBrush" Color="{StaticResource ModeSpecialSelectedColor}" />
+    <SolidColorBrush x:Key="ModeSpecialSelectedForegroundBrush" Color="{StaticResource ModeSpecialSelectedForegroundColor}" />
 
     <SolidColorBrush x:Key="PanelBorderBrush" Color="{StaticResource PanelBorderColor}" />
     <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />

@@ -34,13 +34,26 @@
                     </StackPanel>
 
                     <TextBlock Style="{StaticResource FieldLabelStyle}" Text="模式" />
-                    <ComboBox Style="{StaticResource EcComboBoxStyle}"
-                              Width="280"
-                              HorizontalAlignment="Left"
-                              Margin="0,0,0,18"
-                              ItemsSource="{Binding Modes}"
-                              SelectedItem="{Binding SelectedMode}"
-                              DisplayMemberPath="Name" />
+                    <ListBox x:Name="ModeList"
+                             Style="{StaticResource EcModeListStyle}"
+                             ItemContainerStyle="{StaticResource EcModeButtonStyle}"
+                             Margin="0,0,0,18"
+                             ItemsSource="{Binding Modes}"
+                             SelectedItem="{Binding SelectedMode}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <Button Content="读取当前值"

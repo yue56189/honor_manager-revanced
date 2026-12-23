@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ECController.App.ViewModels;
@@ -11,8 +12,9 @@ using ECController.Core.Services;
 namespace ECController.App.Tests;
 
 /// <summary>
-/// 下拉框显示文本的渲染级回归：DisplayMemberPath 必须真的生效，
-/// 选中框与下拉项都要显示模式名 / 主题中文名，而不是 CLR 类型名。
+/// 渲染级回归：
+/// 1) 主题下拉的 DisplayMemberPath 必须生效（不显示 CLR 类型名）；
+/// 2) 模式选择取消下拉，改为一排矩形按钮，Hunter5 用专属配色且默认选中。
 /// </summary>
 [Collection(WpfAppCollection.Name)]
 public sealed class ComboBoxDisplayTests
@@ -35,7 +37,6 @@ public sealed class ComboBoxDisplayTests
 
             try
             {
-                window.UpdateLayout();
                 Pump();
                 ComboBox combo = (ComboBox)view.FindName("ThemeCombo");
                 Assert.NotNull(combo);
@@ -55,13 +56,13 @@ public sealed class ComboBoxDisplayTests
     }
 
     [Fact]
-    public void Mode_combo_displays_mode_names_not_type_name()
+    public void Mode_selector_is_a_row_of_rectangles_with_Hunter5_special_color_selected_by_default()
     {
         _host.Run(() =>
         {
             ParseResult parse = new();
             EcGroup group = new() { Name = "性能模式" };
-            foreach (string name in new[] { "智能模式", "Hunter1", "Hunter2" })
+            foreach (string name in new[] { "智能模式", "Hunter1", "Hunter2", "Hunter3", "Hunter4", "Hunter5" })
             {
                 EcMode mode = new() { Name = name };
                 mode.Items.Add(new EcItem { Address = 0x78, Value = 0x00 });
@@ -80,13 +81,24 @@ public sealed class ComboBoxDisplayTests
 
             try
             {
-                window.UpdateLayout();
                 Pump();
-                ComboBox? combo = FindFirst<ComboBox>(view, _ => true);
-                Assert.True(combo is not null, $"HasGroup={main.Performance.HasGroup}, GroupName={main.Performance.GroupName}, Modes={main.Performance.Modes.Count}, IsEmpty={main.Performance.IsEmpty}, VisualChildren={DescribeChildren(view)}");
+                ListBox? list = view.FindName("ModeList") as ListBox;
+                Assert.NotNull(list);
+                UniformGrid? panel = FindFirst<UniformGrid>(list, _ => true);
+                Assert.NotNull(panel);
+                Assert.Equal(1, panel.Rows);
 
-                Assert.Equal("智能模式", ReadSelectionBoxText(combo));
-                Assert.Equal(new[] { "智能模式", "Hunter1", "Hunter2" }, ReadDropDownTexts(combo));
+                string[] expectedNames = { "智能模式", "Hunter1", "Hunter2", "Hunter3", "Hunter4", "Hunter5" };
+                Assert.Equal(expectedNames, ReadModeButtonTexts(list));
+
+                Assert.Equal("Hunter5", main.Performance.SelectedMode?.Name);
+                Assert.Equal(5, list.SelectedIndex);
+
+                Color? normalColor = ReadModeButtonBackground(list, 0);
+                Color? hunterColor = ReadModeButtonBackground(list, 5);
+                Assert.NotNull(normalColor);
+                Assert.NotNull(hunterColor);
+                Assert.NotEqual(normalColor, hunterColor);
             }
             finally
             {
@@ -100,7 +112,7 @@ public sealed class ComboBoxDisplayTests
         Window window = new()
         {
             Content = content,
-            Width = 700,
+            Width = 900,
             Height = 500,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.Manual,
@@ -155,6 +167,39 @@ public sealed class ComboBoxDisplayTests
         combo.IsDropDownOpen = false;
         Pump();
         return texts.ToArray();
+    }
+
+    private static string[] ReadModeButtonTexts(ListBox list)
+    {
+        List<string> texts = new();
+        for (int i = 0; i < list.Items.Count; i++)
+        {
+            if (list.ItemContainerGenerator.ContainerFromIndex(i) is not ListBoxItem item)
+            {
+                texts.Add("<no container>");
+                continue;
+            }
+
+            item.ApplyTemplate();
+            item.UpdateLayout();
+            TextBlock? block = FindFirst<TextBlock>(item, tb => !string.IsNullOrEmpty(tb.Text));
+            texts.Add(block?.Text ?? "<no TextBlock>");
+        }
+        return texts.ToArray();
+    }
+
+    private static Color? ReadModeButtonBackground(ListBox list, int index)
+    {
+        if (list.ItemContainerGenerator.ContainerFromIndex(index) is not ListBoxItem item)
+            return null;
+
+        item.ApplyTemplate();
+        item.UpdateLayout();
+        if (item.Template.FindName("ModeBorder", item) is Border border
+            && border.Background is SolidColorBrush brush)
+            return brush.Color;
+
+        return null;
     }
 
     private static string DescribeChildren(DependencyObject root)

@@ -37,6 +37,21 @@ public sealed class BootSettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Save_applies_startup_registration_according_to_auto_start()
+    {
+        string path = Path.Combine(_dir, "settings.json");
+        var startup = new FakeStartupManager();
+        var vm = new BootSettingsViewModel(new AppSettings { AutoStart = true }, startup, path);
+
+        vm.Save();
+        Assert.True(startup.LastAppliedEnable);
+
+        vm.AutoStart = false;
+        vm.Save();
+        Assert.False(startup.LastAppliedEnable);
+    }
+
+    [Fact]
     public void Save_does_not_add_selections_when_apply_on_boot_is_off()
     {
         string path = Path.Combine(_dir, "settings.json");
@@ -65,9 +80,15 @@ public sealed class BootSettingsViewModelTests : IDisposable
 
     private sealed class FakeStartupManager : IStartupManager
     {
+        public bool? LastAppliedEnable { get; private set; }
+
         public bool IsEnabled() => true;
 
-        public bool Apply(bool enable) => true;
+        public bool Apply(bool enable)
+        {
+            LastAppliedEnable = enable;
+            return true;
+        }
 
         public string GetCommand() => "\"C:\\app.exe\" --apply-only";
     }

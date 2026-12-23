@@ -62,6 +62,17 @@ public class ModeGroupViewModelTests
     }
 
     [Fact]
+    public void Default_selection_prefers_Hunter5_over_the_first_mode()
+    {
+        EcMode first = Mode("智能模式", (0x78, 0x00));
+        EcMode hunter5 = Mode("Hunter5", (0x78, 0xAA));
+        var vm = Create(Group("性能模式", first, hunter5), new FakeEcAccess());
+
+        Assert.Same(hunter5, vm.SelectedMode);
+        Assert.Equal("Hunter5", vm.SelectedMode?.Name);
+    }
+
+    [Fact]
     public async Task Apply_without_a_selected_mode_reports_failure()
     {
         var vm = new ModeGroupViewModel(Title, EmptyHint, null, new EcService(new FakeEcAccess(), 0), new ApplyOptions());

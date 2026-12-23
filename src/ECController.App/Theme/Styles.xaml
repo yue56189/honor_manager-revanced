@@ -377,6 +377,79 @@
         </Setter>
     </Style>
 
+    <!-- ===== 模式按钮组（横排矩形，取代下拉菜单） ===== -->
+    <Style x:Key="EcModeListStyle" TargetType="ListBox">
+        <Setter Property="Background" Value="{DynamicResource TransparentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="EcModeButtonStyle" TargetType="ListBoxItem">
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="ModeBorder"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource PanelBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}"
+                            TextElement.Foreground="{TemplateBinding Foreground}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- 宽条件先声明，具体条件后声明（后声明者胜出）。 -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ModeBorder" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ModeBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="ModeBorder" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                        <!-- Hunter5 专属配色：即使未选中也与其他模式明显不同。 -->
+                        <DataTrigger Binding="{Binding Name}" Value="Hunter5">
+                            <Setter TargetName="ModeBorder" Property="Background" Value="{DynamicResource ModeSpecialBrush}" />
+                            <Setter TargetName="ModeBorder" Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
+                            <Setter TargetName="ModeBorder" Property="BorderThickness" Value="2" />
+                            <Setter Property="Foreground" Value="{DynamicResource ModeSpecialForegroundBrush}" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Name}" Value="Hunter5" />
+                                <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="ModeBorder" Property="Background" Value="{DynamicResource ModeSpecialSelectedBrush}" />
+                            <Setter TargetName="ModeBorder" Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
+                            <Setter TargetName="ModeBorder" Property="BorderThickness" Value="2" />
+                            <Setter Property="Foreground" Value="{DynamicResource ModeSpecialSelectedForegroundBrush}" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ===== 数据表格 ===== -->
     <Style x:Key="EcDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="{DynamicResource AccentMistBrush}" />

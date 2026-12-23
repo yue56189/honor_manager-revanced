@@ -108,7 +108,7 @@ public class ThemeResourceTests
         string[] darkKeys = ReadKeys(Path.Combine(themeDir, "Colors.Dark.xaml"));
 
         Assert.Equal(lightKeys, darkKeys);
-        Assert.Equal(32, lightKeys.Length); // 16 个 Color + 16 个 Brush
+        Assert.Equal(40, lightKeys.Length); // 20 个 Color + 20 个 Brush
     }
 
     [Fact]
@@ -134,8 +134,8 @@ public class ThemeResourceTests
                 .OrderBy(k => k, StringComparer.Ordinal)
                 .ToArray();
 
-            Assert.Equal(16, colorKeys.Length);
-            Assert.Equal(16, brushKeys.Length);
+            Assert.Equal(20, colorKeys.Length);
+            Assert.Equal(20, brushKeys.Length);
 
             string[] expectedBrushKeys = colorKeys
                 .Select(k => k.EndsWith("Color", StringComparison.Ordinal)
