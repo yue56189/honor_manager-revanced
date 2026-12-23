@@ -6,29 +6,30 @@ public sealed class StartupManager : IStartupManager
     private readonly IStartupManager _fallback;
 
     public StartupManager(string exePath, string arguments)
+        : this(new TaskSchedulerStartupManager(exePath, arguments), new RegistryStartupManager(exePath, arguments))
     {
-        _primary = new TaskSchedulerStartupManager(exePath, arguments);
-        _fallback = new RegistryStartupManager(exePath, arguments);
+    }
+
+    public StartupManager(IStartupManager primary, IStartupManager fallback)
+    {
+        _primary = primary ?? throw new ArgumentNullException(nameof(primary));
+        _fallback = fallback ?? throw new ArgumentNullException(nameof(fallback));
     }
 
     public bool IsEnabled() => _primary.IsEnabled() || _fallback.IsEnabled();
 
     public bool Apply(bool enable)
     {
-        bool primaryOk = _primary.Apply(enable);
-
         if (enable)
         {
-            if (!primaryOk)
-                _fallback.Apply(true);
-        }
-        else
-        {
-            // 无论计划任务删除是否成功，都要清除注册表回退项，避免残留。
-            _fallback.Apply(false);
+            // 计划任务失败时才回退注册表；任一成功即视为启用成功。
+            return _primary.Apply(true) || _fallback.Apply(true);
         }
 
-        return primaryOk || (!enable && _fallback.Apply(false));
+        // 无论计划任务删除是否成功，都要清除注册表回退项，避免残留。
+        bool primaryRemoved = _primary.Apply(false);
+        bool fallbackRemoved = _fallback.Apply(false);
+        return primaryRemoved || fallbackRemoved;
     }
 
     public string GetCommand()

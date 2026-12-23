@@ -34,6 +34,26 @@ public sealed class BootSettingsViewModelTests : IDisposable
         Assert.True(loaded.ApplyOnBoot);
         Assert.Equal(12, loaded.BootDelaySeconds);
         Assert.Single(loaded.BootSelections);
+        Assert.False(vm.HasError);
+        Assert.Contains("配置已保存", vm.StatusText);
+        Assert.Contains("开机自启已启用", vm.StatusText);
+        Assert.Contains("登录后自动应用：已启用（1 个功能组）", vm.StatusText);
+    }
+
+    [Fact]
+    public void Save_reports_failure_when_startup_registration_fails()
+    {
+        string path = Path.Combine(_dir, "settings.json");
+        var vm = new BootSettingsViewModel(
+            new AppSettings { AutoStart = true },
+            new FakeStartupManager { Result = false },
+            path);
+
+        vm.Save();
+
+        Assert.True(vm.HasError);
+        Assert.Contains("配置已保存", vm.StatusText);
+        Assert.Contains("开机自启设置失败", vm.StatusText);
     }
 
     [Fact]
@@ -45,10 +65,12 @@ public sealed class BootSettingsViewModelTests : IDisposable
 
         vm.Save();
         Assert.True(startup.LastAppliedEnable);
+        Assert.Contains("开机自启已启用", vm.StatusText);
 
         vm.AutoStart = false;
         vm.Save();
         Assert.False(startup.LastAppliedEnable);
+        Assert.Contains("开机自启已关闭", vm.StatusText);
     }
 
     [Fact]
@@ -80,14 +102,15 @@ public sealed class BootSettingsViewModelTests : IDisposable
 
     private sealed class FakeStartupManager : IStartupManager
     {
+        public bool Result { get; set; } = true;
         public bool? LastAppliedEnable { get; private set; }
 
-        public bool IsEnabled() => true;
+        public bool IsEnabled() => Result;
 
         public bool Apply(bool enable)
         {
             LastAppliedEnable = enable;
-            return true;
+            return Result;
         }
 
         public string GetCommand() => "\"C:\\app.exe\" --apply-only";
